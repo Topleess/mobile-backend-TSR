@@ -1,4 +1,4 @@
-# HemoDay Backend
+# TSR Backend
 
 > Production-ready бэкенд для мобильного приложения "HemoDay" (Дневник переливаний) с архитектурой Offline-First и протоколом синхронизации WatermelonDB.
 
