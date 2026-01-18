@@ -20,7 +20,7 @@ async def pull_changes(
         last_sync = datetime.fromtimestamp(last_pulled_at / 1000, tz=timezone.utc)
     
     result = await SyncService.pull_changes(
-        family_id=current_user.family_id,
+        user_id=current_user.id,
         last_pulled_at=last_sync
     )
     
@@ -34,7 +34,7 @@ async def push_changes(
 ):
     changes = data.get("changes", {})
     await SyncService.push_changes(
-        family_id=current_user.family_id,
+        user_id=current_user.id,
         changes=changes
     )
     return {"status": "ok"}

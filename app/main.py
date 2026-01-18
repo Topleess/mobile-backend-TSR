@@ -14,12 +14,12 @@ from app.api.v1.router import router as api_v1_router
 # Импортируем TORTOISE_ORM, в котором уже зашит URL базы
 from app.core.config import TORTOISE_ORM
 
-# Импорты моделей (теперь они подхватятся автоматически через папку, 
-# но оставляем для использования в коде ниже)
+# from app.admin import admin_app, login_provider
+
+# Imports for models
 from app.models.user import User
 from app.models.family import Family
-from app.models.transfusion import Transfusion
-from app.models.password_reset import PasswordResetToken
+from app.models.tsr_item import TSRItem
 from app.models.analysis_template import AnalysisTemplate
 
 from app.core.mail import send_reset_email
@@ -29,7 +29,7 @@ templates = Jinja2Templates(directory="app/templates")
 security = HTTPBasic()
 
 app = FastAPI(
-    title="HemoDay API",
+    title="TSR Backend API",
     version="1.0.0",
 )
 
@@ -86,64 +86,29 @@ async def custom_swagger_ui_html():
 
 @app.get("/")
 async def root():
-    return {"status": "ok", "service": "HemoDay API"}
+    return {"status": "ok", "service": "TSR Backend API"}
 
 @app.get("/health")
 async def health_check():
     return {"status": "healthy"}
 
-# --- СБРОС ПАРОЛЯ ---
+# Password reset removed - email service disabled
 
-@app.post("/api/v1/auth/forgot-password")
-async def forgot_password(email: str):
-    user = await User.get_or_none(email=email)
-    if not user:
-        return {"message": "Если такой email есть, мы отправили письмо."}
+# --- МОНТИРОВАНИЕ АДМИНКИ ---
+# --- МОНТИРОВАНИЕ АДМИНКИ ---
+# admin_app.init(
+#     admin_secret="test",
+#     site_name="TSR Admin",
+#     login_provider=login_provider
+# )
 
-    reset_token = await PasswordResetToken.create_token(user_id=user.id)
-    
-    try:
-        await send_reset_email(email_to=user.email, token=reset_token.token)
-    except Exception as e:
-        print(f"Ошибка отправки почты: {e}")
-        return {"error": "Не удалось отправить письмо"}
-
-    return {"message": "Письмо отправлено"}
-
-@app.get("/reset-password-page", response_class=HTMLResponse, include_in_schema=False)
-async def reset_password_page(request: Request, token: str):
-    reset_token = await PasswordResetToken.get_or_none(token=token, used=False)
-    
-    if not reset_token or reset_token.is_expired():
-        return HTMLResponse(content="<h1>Ошибка</h1><p>Ссылка устарела или неверна.</p>", status_code=400)
-
-    return templates.TemplateResponse(
-        request=request, 
-        name="reset_password.html", 
-        context={"token": token}
-    )
-
-@app.post("/reset-password-action", include_in_schema=False)
-async def reset_password_action(token: str = Form(...), password: str = Form(...)):
-    reset_token = await PasswordResetToken.get_or_none(token=token, used=False).prefetch_related("user")
-    
-    if not reset_token or reset_token.is_expired():
-        return HTMLResponse(content="<h1>Ошибка</h1><p>Ссылка устарела.</p>", status_code=400)
-
-    user = reset_token.user
-    user.password_hash = bcrypt.hash(password)
-    await user.save()
-
-    reset_token.used = True
-    await reset_token.save()
-
-    return HTMLResponse(content="<h1>Успешно!</h1><p>Пароль изменен. Теперь вы можете войти в приложение.</p>")
+# app.mount("/admin", admin_app)
 
 # --- РЕГИСТРАЦИЯ TORTOISE ---
 # Используем TORTOISE_ORM напрямую, чтобы не путаться в именах переменных
 register_tortoise(
     app,
     config=TORTOISE_ORM,
-    generate_schemas=False,
+    generate_schemas=True,
     add_exception_handlers=True,
 )

@@ -13,16 +13,7 @@ class Settings(BaseSettings):
     POSTGRES_USER: str = "hemoday"
     POSTGRES_PASSWORD: str = "password"
 
-    # 👇 ДОБАВЬ ВОТ ЭТОТ БЛОК 👇
-    MAIL_USERNAME: str
-    MAIL_PASSWORD: str
-    MAIL_FROM: str
-    MAIL_PORT: int = 465
-    MAIL_SERVER: str
-    MAIL_FROM_NAME: str = "HemoDay"
-    MAIL_STARTTLS: bool = False
-    MAIL_SSL_TLS: bool = True
-    # 👆 -------------------- 👆
+    # Mail settings removed as requested
     
     # JWT
     SECRET_KEY: str = "your-secret-key-change-this"
@@ -36,6 +27,7 @@ class Settings(BaseSettings):
     class Config:
         env_file = ".env"
         case_sensitive = True
+        extra = "ignore"
     
     @property
     def database_url(self) -> str:
@@ -60,12 +52,12 @@ TORTOISE_ORM = {
             "models": [
                 "app.models.user",
                 "app.models.family",
-                "app.models.transfusion",
-                "app.models.reminder",     # Если есть
-                "app.models.blood_test",   # Если есть
-                "app.models.document",     # Если есть
-                "aerich.models",           # Обязательно
-                "app.models.password_reset", # <--- ДОБАВЬ ВОТ ЭТУ СТРОКУ
+                "app.models.tsr_item",     # New model
+                "app.models.reminder",     
+                "app.models.sos_request",  # Added SOS Request model
+                # "app.models.document",     # Keeping if generic
+                "aerich.models",           
+                # "app.models.password_reset", # Removed
                 ],
             "default_connection": "default",
         },

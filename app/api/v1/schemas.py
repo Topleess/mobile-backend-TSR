@@ -59,6 +59,12 @@ class PasswordResetResponse(BaseModel):
     message: str
 
 
+class ChangePasswordRequest(BaseModel):
+    """Change password request"""
+    current_password: str
+    new_password: str = Field(..., min_length=6)
+
+
 # ============= Sync Schemas =============
 
 class SyncPullResponse(BaseModel):
@@ -86,3 +92,26 @@ class FileUploadResponse(BaseModel):
     file_url: str
     filename: str
     size: int
+
+
+# ============= SOS Request Schemas =============
+
+class SOSRequestCreate(BaseModel):
+    """SOS request creation"""
+    user_email: EmailStr
+    phone_number: str = Field(..., min_length=5, max_length=50)
+    message: str = Field(..., min_length=1, max_length=2000)
+    request_time: datetime
+
+
+class SOSRequestResponse(BaseModel):
+    """SOS request response"""
+    id: UUID
+    user_email: str
+    phone_number: str
+    message: str
+    request_time: datetime
+    created_at: datetime
+    
+    class Config:
+        from_attributes = True

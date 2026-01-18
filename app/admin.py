@@ -5,10 +5,9 @@ from fastapi_admin.widgets import displays, inputs
 from fastapi_admin.providers.login import UsernamePasswordProvider
 from fastapi_admin.enums import Method
 
-# Импортируем твои модели
 from app.models.user import User
 from app.models.family import Family
-from app.models.transfusion import Transfusion
+from app.models.tsr_item import TSRItem
 # from app.models.blood_test import BloodTest # Раскомментируй по мере готовности
 
 # 1. Настраиваем логику отображения моделей (Resources)
@@ -35,16 +34,17 @@ class FamilyResource(Model):
         "patient_name",
     ]
 
-class TransfusionResource(Model):
-    label = "Переливания"
-    model = Transfusion
-    icon = "fas fa-syringe"
+class TSRItemResource(Model):
+    label = "ТСР (Технические средства реабилитации)"
+    model = TSRItem
+    icon = "fas fa-wheelchair"
     fields = [
         "id",
-        "date",
-        "volume_ml",
-        "patient_weight_kg",
+        "name",
+        "quantity",
+        "issued_date",
     ]
+
 
 # 2. Создаем простой Провайдер Входа (без базы данных, просто хардкод для админа)
 class MyAuthProvider(UsernamePasswordProvider):
